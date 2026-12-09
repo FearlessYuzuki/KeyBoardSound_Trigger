@@ -1,25 +1,76 @@
 #include "KeyBoard_Detective_Module/ReadInput.h"
 
 
-void Detctive::Init(){
+void Detective::Init(){
+//=============================================================//
+    /*Use: Register Windows To Recive Msg*/
+
+    g_EmptyWnd.lpfnWndProc = Detective::g_Wndproc;
+    g_EmptyWnd.hInstance =  GetModuleHandle(nullptr);
+    g_EmptyWnd.lpszClassName = "Window_Listener";
+
+    RegisterClassA(&g_EmptyWnd);
+    HWND hWnd = CreateWindowExA(
+            0,
+            g_EmptyWnd.lpszClassName, 
+            "",
+            0,
+            0, 0, 0, 0,
+            HWND_MESSAGE,            
+            nullptr,
+            g_EmptyWnd.hInstance,     
+            nullptr
+    );        
+    SetWindowLongPtr(hWnd, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(this));  
+                                                                   
+//===============================================================//
+
+//===============================================================//
+
+    /*Use: Register Devieces*/
+
     RAWINPUTDEVICE RD_DEVICES[1];
 
-    g_pBuffer = malloc(g_bufferSize);
+    g_pBuffer = malloc(g_bufferSize); //Need Free
 
     RD_DEVICES[0].usUsagePage = 0x01;
     RD_DEVICES[0].usUsage     = 0x06;
-    RD_DEVICES[0].dwFlags     = RIDEV_NOLEGACY;
-    RD_DEVICES[0].hwndTarget  = 0;
+    RD_DEVICES[0].dwFlags     = RIDEV_INPUTSINK;
+    RD_DEVICES[0].hwndTarget  = hWnd;
 
     if(RegisterRawInputDevices(RD_DEVICES, 1, sizeof(RD_DEVICES[0])) == FALSE){
         std::cout<<"[Error!]: "<<GetLastError()<<std::endl;
-        free(g_pBuffer);
-        g_pBuffer = nullptr;
         //print Error Messages because Register Faild;
+        free(g_pBuffer); //Free While is not Register Sucessus(typo)
+        g_pBuffer = nullptr;
     }
+
+
 }
 
-void Detctive::ProcessInput(const RAWINPUT* input){
+LRESULT Detective::g_Wndproc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
+{
+    Detective* self = reinterpret_cast<Detective*>(GetWindowLongPtr(hwnd, GWLP_USERDATA));
+    switch (msg)
+    {
+        case WM_INPUT:
+            if(self!=nullptr){
+                UINT size = self->g_bufferSize;
+                UINT bytesRead = GetRawInputData((HRAWINPUT)lParam, RID_INPUT, self->g_pBuffer, &size, sizeof(RAWINPUTHEADER));
+                if (bytesRead != (UINT)-1) {
+                    const RAWINPUT* input = reinterpret_cast<const RAWINPUT*>(self->g_pBuffer);
+                    self->Process_And_P_Input(input);
+                }
+            }
+            return DefWindowProc(hwnd, msg, wParam, lParam);
+        default:
+            return DefWindowProc(hwnd, msg, wParam, lParam);
+    }
+
+}
+
+
+void Detective::Process_And_P_Input(const RAWINPUT* input){
    
     if (input->header.dwType == RIM_TYPEKEYBOARD)
     {
@@ -33,3 +84,4 @@ void Detctive::ProcessInput(const RAWINPUT* input){
     }
 
 }
+
