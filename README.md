@@ -1,6 +1,8 @@
+## A Fake Keyboard Typing Sound Player
 
-## A Fake Keyboard typing sound player
+> [!CAUTION]
+> **NO AI TRAINING.** This repository and its source code may **NOT** be used for training AI/ML models or included in any AI datasets.
 
-- just for Coding Vibe because sometimes i do not open my mic while i am on dev Stream
-- ATTENTION!!: this is also a prac project for c++ programming
-- this program basically coding by human not AI but i still use ai to search solution
+- **Why:** Built for the coding vibe—sometimes I mute my mic during dev streams, so this fills in the typing sounds.
+- **Note:** This is also a practice project for C++ programming.
+- **Authorship:** Written by a human, not AI (though I still use AI to look up solutions and troubleshoot).
